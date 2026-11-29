@@ -356,7 +356,22 @@
     color: var(--text-muted);
     margin-top: 10px;
 }
-            
+ .loader {
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top: 4px solid #ffffff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+        
     </style>
 </head>
 <body>
@@ -1070,13 +1085,29 @@ if (selectedCategory === 'all' && !query) {
             </div>`;
         }).join('');
 
-        if (!query && filtered.length > displayLimit) {
-            html += `<div style="grid-column: 1/-1; text-align:center; padding:15px;">
-                <button onclick="displayLimit += 20; renderProducts(false);" class="primary-btn">عرض المزيد</button>
+                if (!query && filtered.length > displayLimit) {
+            html += `<div id="autoLoadIndicator" style="grid-column: 1/-1; text-align:center; padding:20px; color:#ffffff; font-size:18px;">
+                <span class="loader"></span> جاري تحميل المنتجات...
             </div>`;
         }
         grid.innerHTML = html;
     }
+    let isAutoLoading = false;
+    window.addEventListener('scroll', () => {
+        const indicator = document.getElementById('autoLoadIndicator');
+        if (indicator && !isAutoLoading) {
+            const rect = indicator.getBoundingClientRect();
+            if (rect.top <= window.innerHeight + 100) {
+                isAutoLoading = true;
+                setTimeout(() => {
+                    displayLimit += 20;
+                    renderProducts(false);
+                    isAutoLoading = false;
+                }, 400);
+            }
+        }
+    });
+    
 
     function handleCardClick(id) {
         const existing = cart.find(c => String(c.id) === String(id));
