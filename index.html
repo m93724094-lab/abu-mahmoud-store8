@@ -313,6 +313,50 @@
             display: block;
         }
         .admin-dropdown button:hover { background-color: rgba(255, 255, 255, 0.1); }
+           
+          .store-footer {
+    background-color: var(--bg-card);
+    border-top: 2px solid var(--accent-color);
+    margin-top: 50px;
+    padding: 25px 15px 85px 15px;
+    text-align: center;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.25);
+}
+.store-footer h3 {
+    font-size: 1.15rem;
+    margin-bottom: 15px;
+    color: var(--text-main);
+}
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+.social-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: transform 0.2s, opacity 0.2s;
+}
+.social-btn:active { transform: scale(0.96); }
+.social-wa { background-color: #25d366; }
+.social-fb { background-color: #1877f2; }
+.social-tt { background-color: #000000; border: 1px solid rgba(255,255,255,0.2); }
+.social-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+.footer-copy {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+}
+            
     </style>
 </head>
 <body>
@@ -356,6 +400,29 @@
         
         <div class="products-grid" id="productsGrid"></div>
     </div>
+        <!-- بداية ذيل الصفحة الثابت لجميع الأقسام -->
+    <footer class="store-footer">
+        <h3>تواصل معنا وتابع جديدنا</h3>
+        <div class="social-links">
+            <a id="footerWaLink" href="https://wa.me" target="_blank" class="social-btn social-wa">
+                💬 واتساب
+            </a>
+            <a href="https://facebook.com" target="_blank" class="social-btn social-fb">
+                📘 فيسبوك
+            </a>
+            <a href="https://tiktok.com" target="_blank" class="social-btn social-tt">
+                🎵 تيك توك
+            </a>
+            <a href="https://instagram.com" target="_blank" class="social-btn social-ig">
+                📸 إنستغرام
+            </a>
+        </div>
+        <div class="footer-copy">
+            جميع الحقوق محفوظة © <span id="footerStoreName">متجر أبو محمود</span>
+        </div>
+    </footer>
+    <!-- نهاية ذيل الصفحة -->
+    
 </div>
 
 <div class="modal" id="qrModal">
@@ -835,6 +902,10 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
 
         document.getElementById('displayShamAccount').textContent = s.shamAccount || "لم يتم تحديد الحساب بعد";
         document.getElementById('displayShamQr').innerHTML = s.shamQr ? `<img src="${s.shamQr}" style="max-width:160px; border-radius:8px;">` : '';
+                document.getElementById('footerStoreName').textContent = s.storeName;
+        const waClean = (s.whatsapp || "963954730783").replace(/[^0-9]/g, '');
+        document.getElementById('footerWaLink').href = `https://wa.me{waClean}`;
+        
     }
 
     function getCatName(c) { return typeof c === 'object' ? c.name : c; }
