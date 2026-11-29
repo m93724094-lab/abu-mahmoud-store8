@@ -922,7 +922,7 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
 
         if (!Array.isArray(s.footerLinks)) {
             s.footerLinks = [];
-            if (s.whatsapp) s.footerLinks.push({ label: '💬 واتساب', url: `https://wa.me{s.whatsapp.replace(/[^0-9]/g, '')}`, color: '#25d366' });
+            if (s.whatsapp) s.footerLinks.push({ label: '💬 واتساب', url: `https://wa.me/${s.whatsapp.replace(/[^0-9]/g, '')}`, color: '#25d366' });
             if (s.facebook) s.footerLinks.push({ label: '📘 فيسبوك', url: s.facebook, color: '#1877f2' });
             if (s.tiktok) s.footerLinks.push({ label: '🎵 تيك توك', url: s.tiktok, color: '#000000' });
             if (s.instagram) s.footerLinks.push({ label: '📸 إنستغرام', url: s.instagram, color: '#e1306c' });
@@ -934,7 +934,7 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
                 if (!item.label || !item.url) return '';
                 let finalUrl = item.url.trim();
                 if (/^[0-9+]+$/.test(finalUrl)) {
-                    finalUrl = `https://wa.me{finalUrl.replace(/[^0-9]/g, '')}`;
+                    finalUrl = `https://wa.me/${finalUrl.replace(/[^0-9]/g, '')}`;
                 } else if (!/^https?:\/\//i.test(finalUrl) && !finalUrl.startsWith('tel:')) {
                     finalUrl = `https://${finalUrl}`;
                 }
