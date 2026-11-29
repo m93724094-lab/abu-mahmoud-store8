@@ -407,15 +407,16 @@
             <a id="footerWaLink" href="https://wa.me" target="_blank" class="social-btn social-wa">
                 💬 واتساب
             </a>
-            <a href="https://facebook.com" target="_blank" class="social-btn social-fb">
+             <a id="footerFbLink" href="#" target="_blank" class="social-btn social-fb" style="display:none;">
                 📘 فيسبوك
             </a>
-            <a href="https://tiktok.com" target="_blank" class="social-btn social-tt">
+            <a id="footerTtLink" href="#" target="_blank" class="social-btn social-tt" style="display:none;">
                 🎵 تيك توك
             </a>
-            <a href="https://instagram.com" target="_blank" class="social-btn social-ig">
+            <a id="footerIgLink" href="#" target="_blank" class="social-btn social-ig" style="display:none;">
                 📸 إنستغرام
             </a>
+
         </div>
         <div class="footer-copy">
             جميع الحقوق محفوظة © <span id="footerStoreName">متجر أبو محمود</span>
@@ -638,6 +639,10 @@
             <div class="form-group"><label>كلمة مرور الإدارة الجديدة</label><input type="text" id="setAdminPass"></div>
             <div class="form-group"><label>رقم/حساب شام كاش (Sham Cash)</label><input type="text" id="setShamAccount"></div>
             <div class="form-group"><label>صورة باركود شام كاش (اختياري)</label><input type="file" id="setShamQrFile" accept="image/*"></div>
+                        <div class="form-group"><label>رابط فيسبوك (اختياري):</label><input type="url" id="setFacebook" placeholder="https://facebook.com..."></div>
+            <div class="form-group"><label>رابط تيك توك (اختياري):</label><input type="url" id="setTiktok" placeholder="https://tiktok.com@..."></div>
+            <div class="form-group"><label>رابط إنستغرام (اختياري):</label><input type="url" id="setInstagram" placeholder="https://instagram.com..."></div>
+            
             <button class="primary-btn" style="width:100%;" onclick="saveGeneralSettings()">💾 حفظ الإعدادات</button>
         </div>
     </div>
@@ -906,6 +911,18 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
         const waClean = (s.whatsapp || "963954730783").replace(/[^0-9]/g, '');
         document.getElementById('footerWaLink').href = `https://wa.me{waClean}`;
         
+    if(document.getElementById('setFacebook')) document.getElementById('setFacebook').value = s.facebook || '';
+        if(document.getElementById('setTiktok')) document.getElementById('setTiktok').value = s.tiktok || '';
+        if(document.getElementById('setInstagram')) document.getElementById('setInstagram').value = s.instagram || '';
+
+        const fbBtn = document.getElementById('footerFbLink');
+        if(fbBtn) { fbBtn.href = s.facebook || '#'; fbBtn.style.display = s.facebook ? 'inline-flex' : 'none'; }
+
+        const ttBtn = document.getElementById('footerTtLink');
+        if(ttBtn) { ttBtn.href = s.tiktok || '#'; ttBtn.style.display = s.tiktok ? 'inline-flex' : 'none'; }
+
+        const igBtn = document.getElementById('footerIgLink');
+        if(igBtn) { igBtn.href = s.instagram || '#'; igBtn.style.display = s.instagram ? 'inline-flex' : 'none'; }
     }
 
     function getCatName(c) { return typeof c === 'object' ? c.name : c; }
@@ -1515,6 +1532,10 @@ async function deleteCategory(idx) {
         storeData.settings.storeName = document.getElementById('setStoreName').value.trim() || "متجر أبو محمود";
         storeData.settings.storeSubtitle = document.getElementById('setStoreSubtitle').value.trim();
         storeData.settings.whatsapp = document.getElementById('setWhatsapp').value.trim();
+                storeData.settings.facebook = document.getElementById('setFacebook').value.trim();
+        storeData.settings.tiktok = document.getElementById('setTiktok').value.trim();
+        storeData.settings.instagram = document.getElementById('setInstagram').value.trim();
+        
         storeData.settings.defaultMinQty = parseInt(document.getElementById('setDefaultMinQty').value) || 5;
         storeData.settings.adminPass = document.getElementById('setAdminPass').value.trim() || "1234";
         storeData.settings.shamAccount = document.getElementById('setShamAccount').value.trim();
