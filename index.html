@@ -402,26 +402,11 @@
     </div>
         <!-- بداية ذيل الصفحة الثابت لجميع الأقسام -->
     <footer class="store-footer">
-        <h3>تواصل معنا وتابع جديدنا</h3>
-        <div class="social-links">
-            <a id="footerWaLink" href="https://wa.me" target="_blank" class="social-btn social-wa">
-                💬 واتساب
-            </a>
-             <a id="footerFbLink" href="#" target="_blank" class="social-btn social-fb" style="display:none;">
-                📘 فيسبوك
-            </a>
-            <a id="footerTtLink" href="#" target="_blank" class="social-btn social-tt" style="display:none;">
-                🎵 تيك توك
-            </a>
-            <a id="footerIgLink" href="#" target="_blank" class="social-btn social-ig" style="display:none;">
-                📸 إنستغرام
-            </a>
+    <h3 id="footerTitleText">تواصل معنا وتابع جديدنا</h3>
+    <div class="social-links" id="dynamicSocialLinks"></div>
+    <p class="footer-copy" id="footerCopyText">جميع الحقوق محفوظة © متجر أبو محمود</p>
+</footer>
 
-        </div>
-        <div class="footer-copy">
-            جميع الحقوق محفوظة © <span id="footerStoreName">متجر أبو محمود</span>
-        </div>
-    </footer>
     <!-- نهاية ذيل الصفحة -->
     
 </div>
@@ -643,11 +628,20 @@
             <div class="form-group"><label>الحد الأدنى الافتراضي للجملة</label><input type="number" id="setDefaultMinQty" value="5"></div>
             <div class="form-group"><label>كلمة مرور الإدارة الجديدة</label><input type="text" id="setAdminPass"></div>
             <div class="form-group"><label>رقم/حساب شام كاش (Sham Cash)</label><input type="text" id="setShamAccount"></div>
-            <div class="form-group"><label>صورة باركود شام كاش (اختياري)</label><input type="file" id="setShamQrFile" accept="image/*"></div>
-                        <div class="form-group"><label>رابط فيسبوك (اختياري):</label><input type="url" id="setFacebook" placeholder="https://facebook.com..."></div>
-            <div class="form-group"><label>رابط تيك توك (اختياري):</label><input type="url" id="setTiktok" placeholder="https://tiktok.com@..."></div>
-            <div class="form-group"><label>رابط إنستغرام (اختياري):</label><input type="url" id="setInstagram" placeholder="https://instagram.com..."></div>
-            
+            <div class="form-group">
+    <label>عنوان التذييل العلوي:</label>
+    <input type="text" id="setFooterTitle" placeholder="تواصل معنا وتابع جديدنا">
+</div>
+<div class="form-group">
+    <label>نص حقوق الملكية في الأسفل:</label>
+    <input type="text" id="setFooterCopy" placeholder="جميع الحقوق محفوظة © متجر أبو محمود">
+</div>
+<div class="form-group" style="border:1px solid var(--border-color); padding:12px; border-radius:8px; background:rgba(0,0,0,0.2);">
+    <label style="margin-bottom:10px; display:block; color:var(--accent-color);">🔗 أزرار وحقول التذييل (إضافة غير محدودة):</label>
+    <div id="customFooterFieldsList"></div>
+    <button type="button" class="primary-btn" style="background:#10b981; margin-top:8px; padding:8px; font-size:14px;" onclick="addFooterFieldRow()">➕ إضافة حقل / زر جديد للذيل</button>
+</div>
+
             <button class="primary-btn" style="width:100%;" onclick="saveGeneralSettings()">💾 حفظ الإعدادات</button>
         </div>
     </div>
@@ -912,51 +906,45 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
 
         document.getElementById('displayShamAccount').textContent = s.shamAccount || "لم يتم تحديد الحساب بعد";
         document.getElementById('displayShamQr').innerHTML = s.shamQr ? `<img src="${s.shamQr}" style="max-width:160px; border-radius:8px;">` : '';
-                        document.getElementById('footerStoreName').textContent = s.storeName;
-        
-                const footerEl = document.querySelector('.store-footer');
+                                if (document.getElementById('footerTitleText')) {
+            document.getElementById('footerTitleText').textContent = s.footerTitle || "تواصل معنا وتابع جديدنا";
+        }
+        if (document.getElementById('footerCopyText')) {
+            document.getElementById('footerCopyText').textContent = s.footerCopy || `جميع الحقوق محفوظة © ${s.storeName}`;
+        }
+        const footerEl = document.querySelector('.store-footer');
         if (footerEl) {
             footerEl.style.backgroundImage = t.footerBgImage ? `linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85)), url('${t.footerBgImage}')` : 'none';
         }
 
-        const waClean = (s.whatsapp || "").replace(/[^0-9]/g, '');
-        const waBtn = document.getElementById('footerWaLink');
-        if (waBtn) {
-            waBtn.href = waClean ? `https://wa.me/${waClean}` : '#';
-            waBtn.style.display = waClean ? 'inline-flex' : 'none';
+        if (document.getElementById('setFooterTitle')) document.getElementById('setFooterTitle').value = s.footerTitle || '';
+        if (document.getElementById('setFooterCopy')) document.getElementById('setFooterCopy').value = s.footerCopy || '';
+
+        if (!Array.isArray(s.footerLinks)) {
+            s.footerLinks = [];
+            if (s.whatsapp) s.footerLinks.push({ label: '💬 واتساب', url: `https://wa.me{s.whatsapp.replace(/[^0-9]/g, '')}`, color: '#25d366' });
+            if (s.facebook) s.footerLinks.push({ label: '📘 فيسبوك', url: s.facebook, color: '#1877f2' });
+            if (s.tiktok) s.footerLinks.push({ label: '🎵 تيك توك', url: s.tiktok, color: '#000000' });
+            if (s.instagram) s.footerLinks.push({ label: '📸 إنستغرام', url: s.instagram, color: '#e1306c' });
         }
 
-
-        const formatSocialUrl = (url) => {
-            if (!url) return '';
-            const trimmed = url.trim();
-            return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-        };
-
-        if (document.getElementById('setFacebook')) document.getElementById('setFacebook').value = s.facebook || '';
-        if (document.getElementById('setTiktok')) document.getElementById('setTiktok').value = s.tiktok || '';
-        if (document.getElementById('setInstagram')) document.getElementById('setInstagram').value = s.instagram || '';
-
-        const fbBtn = document.getElementById('footerFbLink');
-        if (fbBtn) {
-            const fbUrl = formatSocialUrl(s.facebook);
-            fbBtn.href = fbUrl || '#';
-            fbBtn.style.display = fbUrl ? 'inline-flex' : 'none';
+        const linksContainer = document.getElementById('dynamicSocialLinks');
+        if (linksContainer) {
+            linksContainer.innerHTML = s.footerLinks.map(item => {
+                if (!item.label || !item.url) return '';
+                let finalUrl = item.url.trim();
+                if (/^[0-9+]+$/.test(finalUrl)) {
+                    finalUrl = `https://wa.me{finalUrl.replace(/[^0-9]/g, '')}`;
+                } else if (!/^https?:\/\//i.test(finalUrl) && !finalUrl.startsWith('tel:')) {
+                    finalUrl = `https://${finalUrl}`;
+                }
+                return `<a href="${finalUrl}" target="_blank" rel="noopener noreferrer" class="social-btn" style="background-color:${item.color || '#2563eb'};">${item.label}</a>`;
+            }).join('');
         }
 
-        const ttBtn = document.getElementById('footerTtLink');
-        if (ttBtn) {
-            const ttUrl = formatSocialUrl(s.tiktok);
-            ttBtn.href = ttUrl || '#';
-            ttBtn.style.display = ttUrl ? 'inline-flex' : 'none';
-        }
+        renderAdminFooterFields();
 
-        const igBtn = document.getElementById('footerIgLink');
-        if (igBtn) {
-            const igUrl = formatSocialUrl(s.instagram);
-            igBtn.href = igUrl || '#';
-            igBtn.style.display = igUrl ? 'inline-flex' : 'none';
-        }
+    
 
     }
 
@@ -1571,24 +1559,62 @@ async function deleteCategory(idx) {
         }
 
 
-    async function saveGeneralSettings() {
-        storeData.settings.storeName = document.getElementById('setStoreName').value.trim() || "متجر أبو محمود";
-        storeData.settings.storeSubtitle = document.getElementById('setStoreSubtitle').value.trim();
-        storeData.settings.whatsapp = document.getElementById('setWhatsapp').value.trim();
-                storeData.settings.facebook = document.getElementById('setFacebook').value.trim();
-        storeData.settings.tiktok = document.getElementById('setTiktok').value.trim();
-        storeData.settings.instagram = document.getElementById('setInstagram').value.trim();
-        
-        storeData.settings.defaultMinQty = parseInt(document.getElementById('setDefaultMinQty').value) || 5;
-        storeData.settings.adminPass = document.getElementById('setAdminPass').value.trim() || "1234";
-        storeData.settings.shamAccount = document.getElementById('setShamAccount').value.trim();
-        const file = document.getElementById('setShamQrFile').files[0]
-            ;
-        if (file) storeData.settings.shamQr = await compressImage(file, 350, 0.75);
-        await syncToCloud();
-        applyStoreUI();
-        alert("تم حفظ الإعدادات بنجاح!");
-    }
+            function renderAdminFooterFields() {
+            const container = document.getElementById('customFooterFieldsList');
+            if (!container) return;
+            const links = storeData.settings.footerLinks || [];
+            container.innerHTML = links.map((item) => `
+                <div class="footer-field-row" style="display:flex; gap:6px; margin-bottom:8px; align-items:center; flex-wrap:wrap; background:var(--bg-card); padding:8px; border-radius:6px;">
+                    <input type="text" class="ff-label" value="${item.label || ''}" placeholder="اسم الزر (مثال: 💬 واتساب)" style="flex:1; min-width:110px; padding:6px;">
+                    <input type="text" class="ff-url" value="${item.url || ''}" placeholder="الرابط أو رقم الواتساب" style="flex:2; min-width:140px; padding:6px;">
+                    <input type="color" class="ff-color" value="${item.color || '#25d366'}" style="width:38px; height:34px; border:none; cursor:pointer;">
+                    <button type="button" onclick="this.parentElement.remove()" style="background:#ef4444; color:#fff; border:none; border-radius:4px; padding:6px 10px; cursor:pointer;">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addFooterFieldRow() {
+            const container = document.getElementById('customFooterFieldsList');
+            if (!container) return;
+            const div = document.createElement('div');
+            div.className = 'footer-field-row';
+            div.style.cssText = 'display:flex; gap:6px; margin-bottom:8px; align-items:center; flex-wrap:wrap; background:var(--bg-card); padding:8px; border-radius:6px;';
+            div.innerHTML = `
+                <input type="text" class="ff-label" placeholder="اسم الزر (مثال: 📍 موقعنا)" style="flex:1; min-width:110px; padding:6px;">
+                <input type="text" class="ff-url" placeholder="الرابط أو الرقم" style="flex:2; min-width:140px; padding:6px;">
+                <input type="color" class="ff-color" value="#2563eb" style="width:38px; height:34px; border:none; cursor:pointer;">
+                <button type="button" onclick="this.parentElement.remove()" style="background:#ef4444; color:#fff; border:none; border-radius:4px; padding:6px 10px; cursor:pointer;">🗑️</button>
+            `;
+            container.appendChild(div);
+        }
+
+        async function saveGeneralSettings() {
+            storeData.settings.storeName = document.getElementById('setStoreName').value.trim() || "متجر أبو محمود";
+            storeData.settings.storeSubtitle = document.getElementById('setStoreSubtitle').value.trim();
+            storeData.settings.footerTitle = document.getElementById('setFooterTitle')?.value.trim() || "";
+            storeData.settings.footerCopy = document.getElementById('setFooterCopy')?.value.trim() || "";
+
+            const rows = document.querySelectorAll('.footer-field-row');
+            const updatedLinks = [];
+            rows.forEach(row => {
+                const label = row.querySelector('.ff-label').value.trim();
+                const url = row.querySelector('.ff-url').value.trim();
+                const color = row.querySelector('.ff-color').value;
+                if (label && url) updatedLinks.push({ label, url, color });
+            });
+            storeData.settings.footerLinks = updatedLinks;
+
+            storeData.settings.defaultMinQty = parseInt(document.getElementById('setDefaultMinQty').value) || 1;
+            const newPass = document.getElementById('setAdminPass').value.trim();
+            if (newPass) storeData.settings.adminPass = newPass;
+            storeData.settings.shamAccount = document.getElementById('setShamAccount').value.trim();
+            const file = document.getElementById('shamQrFile').files;
+            if (file) storeData.settings.shamQr = await compressImage(file, 400, 0.8);
+            await syncToCloud();
+            applyStoreUI();
+            alert("تم حفظ الإعدادات وحقول الذيل بنجاح!");
+        }
+
 
     function openModal(id) {
         document.getElementById(id).style.display = 'block';
