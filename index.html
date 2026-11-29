@@ -847,7 +847,9 @@ if (cats) storeData.categories = Array.isArray(cats) ? cats : Object.values(cats
 if (settings) { storeData.settings = { ...storeData.settings, ...settings }; if (settings.theme) storeData.settings.theme = settings.theme; }
 applyStoreUI();
 renderCategories();
-                        setTimeout(async () => {
+                                    window.loadStoreProducts = async () => {
+                if (window.prodsLoaded) return;
+                window.prodsLoaded = true;
                 try {
                     const prodRes = await fetch(`${DB_URL}/storeData/products.json`);
                     const prods = await prodRes.json();
@@ -855,10 +857,10 @@ renderCategories();
                         storeData.products = Array.isArray(prods) ? prods : Object.values(prods);
                         renderCategories();
                         renderProducts();
-                        try { localStorage.setItem('storeData_cache', JSON.stringify(storeData)); } catch(e){}
                     }
                 } catch(e) {}
-            }, 2500);
+            };
+
 
             const data = (cats || settings) ? { categories: cats, settings: settings, products: prods } : null;
 
@@ -1016,6 +1018,8 @@ function renderCategories() {
     
 
     function selectCategory(cat) {
+        if (window.loadStoreProducts) window.loadStoreProducts();
+        
         selectedCategory = cat;
         displayLimit = 20;
         renderCategories();
@@ -1033,9 +1037,12 @@ function renderCategories() {
     }
 
     function renderProducts(resetLimit = true) {
+        
         const grid = document.getElementById('productsGrid');
         const query = document.getElementById('searchInput').value.toLowerCase().trim();
         if (resetLimit && !query) displayLimit = 20;
+        if (query && window.loadStoreProducts) window.loadStoreProducts();
+        
         const gridCats = document.getElementById('categoriesGrid');
 if (gridCats) gridCats.style.display = (query || selectedCategory !== 'all') ? 'none' : 'grid';
 if (selectedCategory === 'all' && !query) {
