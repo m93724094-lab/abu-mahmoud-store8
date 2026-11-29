@@ -847,21 +847,26 @@ if (cats) storeData.categories = Array.isArray(cats) ? cats : Object.values(cats
 if (settings) { storeData.settings = { ...storeData.settings, ...settings }; if (settings.theme) storeData.settings.theme = settings.theme; }
 applyStoreUI();
 renderCategories();
-            const lastFetch = localStorage.getItem('prods_last_fetch') || 0;
-            const isExpired = (Date.now() - Number(lastFetch)) > (1000 * 60 * 30);
-            let prods = storeData.products;
-            if (!prods.length || isExpired) {
-                const prodRes = await fetch(`${DB_URL}/storeData/products.json`);
-                prods = await prodRes.json();
-                localStorage.setItem('prods_last_fetch', Date.now());
-            }
-            const data = (cats || settings || prods) ? { categories: cats, settings: settings, products: prods } : null;
+                        setTimeout(async () => {
+                try {
+                    const prodRes = await fetch(`${DB_URL}/storeData/products.json`);
+                    const prods = await prodRes.json();
+                    if (prods) {
+                        storeData.products = Array.isArray(prods) ? prods : Object.values(prods);
+                        renderCategories();
+                        renderProducts();
+                        try { localStorage.setItem('storeData_cache', JSON.stringify(storeData)); } catch(e){}
+                    }
+                } catch(e) {}
+            }, 2500);
+
+            const data = (cats || settings) ? { categories: cats, settings: settings, products: prods } : null;
 
             if (data) {
                 const newStr = JSON.stringify(data);
                 const oldStr = localStorage.getItem('storeData_cache');
                 if (newStr !== oldStr) {
-                    storeData.products = data.products ? (Array.isArray(data.products) ? data.products : Object.values(data.products)) : [];
+        
                     storeData.orders = data.orders ? (Array.isArray(data.orders) ? data.orders : Object.values(data.orders)) : [];
                     if (data.categories) {
                         storeData.categories = Array.isArray(data.categories) ? data.categories : Object.values(data.categories);
