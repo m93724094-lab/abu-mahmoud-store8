@@ -907,22 +907,46 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
 
         document.getElementById('displayShamAccount').textContent = s.shamAccount || "لم يتم تحديد الحساب بعد";
         document.getElementById('displayShamQr').innerHTML = s.shamQr ? `<img src="${s.shamQr}" style="max-width:160px; border-radius:8px;">` : '';
-                document.getElementById('footerStoreName').textContent = s.storeName;
-        const waClean = (s.whatsapp || "963954730783").replace(/[^0-9]/g, '');
-        document.getElementById('footerWaLink').href = `https://wa.me{waClean}`;
+                        document.getElementById('footerStoreName').textContent = s.storeName;
         
-    if(document.getElementById('setFacebook')) document.getElementById('setFacebook').value = s.facebook || '';
-        if(document.getElementById('setTiktok')) document.getElementById('setTiktok').value = s.tiktok || '';
-        if(document.getElementById('setInstagram')) document.getElementById('setInstagram').value = s.instagram || '';
+        const waClean = (s.whatsapp || "963954730783").replace(/[^0-9]/g, '');
+        const waBtn = document.getElementById('footerWaLink');
+        if (waBtn) {
+            waBtn.href = `https://wa.me{waClean}`;
+            waBtn.style.display = waClean ? 'inline-flex' : 'none';
+        }
+
+        const formatSocialUrl = (url) => {
+            if (!url) return '';
+            const trimmed = url.trim();
+            return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+        };
+
+        if (document.getElementById('setFacebook')) document.getElementById('setFacebook').value = s.facebook || '';
+        if (document.getElementById('setTiktok')) document.getElementById('setTiktok').value = s.tiktok || '';
+        if (document.getElementById('setInstagram')) document.getElementById('setInstagram').value = s.instagram || '';
 
         const fbBtn = document.getElementById('footerFbLink');
-        if(fbBtn) { fbBtn.href = s.facebook || '#'; fbBtn.style.display = s.facebook ? 'inline-flex' : 'none'; }
+        if (fbBtn) {
+            const fbUrl = formatSocialUrl(s.facebook);
+            fbBtn.href = fbUrl || '#';
+            fbBtn.style.display = fbUrl ? 'inline-flex' : 'none';
+        }
 
         const ttBtn = document.getElementById('footerTtLink');
-        if(ttBtn) { ttBtn.href = s.tiktok || '#'; ttBtn.style.display = s.tiktok ? 'inline-flex' : 'none'; }
+        if (ttBtn) {
+            const ttUrl = formatSocialUrl(s.tiktok);
+            ttBtn.href = ttUrl || '#';
+            ttBtn.style.display = ttUrl ? 'inline-flex' : 'none';
+        }
 
         const igBtn = document.getElementById('footerIgLink');
-        if(igBtn) { igBtn.href = s.instagram || '#'; igBtn.style.display = s.instagram ? 'inline-flex' : 'none'; }
+        if (igBtn) {
+            const igUrl = formatSocialUrl(s.instagram);
+            igBtn.href = igUrl || '#';
+            igBtn.style.display = igUrl ? 'inline-flex' : 'none';
+        }
+
     }
 
     function getCatName(c) { return typeof c === 'object' ? c.name : c; }
