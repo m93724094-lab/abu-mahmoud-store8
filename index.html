@@ -987,13 +987,13 @@ function renderCategories() {
         grid.innerHTML = cats.map(c => {
             const name = getCatName(c);
             const img = getCatImg(c);
-            const count = storeData.products.filter(p => String(p.category).trim() === String(name).trim()).length;
+            
             return `
             <div class="category-card" onclick="selectCategory('${name}')">
                                     ${img ? `<img loading="lazy" src="${img}" alt="${name}">` : `<div class="category-card-placeholder">🏍️</div>`}
 
                 <div class="category-card-body">
-                    <div style="font-weight:bold; font-size:1.05rem;">${name}</div>
+                    
                     <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">${count} منتج</div>
                 </div>
             </div>`;
@@ -1955,10 +1955,7 @@ async function deleteCategory(idx) {
         
 
     document.getElementById('loadingOverlay').style.display = 'none';
-    const gridEl = document.getElementById('productsGrid');
-    if (gridEl && (!storeData.products || storeData.products.length === 0)) {
-        gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#888;">⏳ جاري تحميل قطع الغيار...</div>';
-    }
+    
     initCloudStore();
     async function uploadToImgBB() {
   const fileInput = document.getElementById('prodImgFile');
