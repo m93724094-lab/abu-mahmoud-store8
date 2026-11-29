@@ -271,11 +271,7 @@
             left: 15px;
             z-index: 1001;
         }
-        .dots-menu {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 20px;
+        
         .dots-menu {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -316,6 +312,10 @@
            
           .store-footer {
     background-color: var(--bg-card);
+                  background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+              
     border-top: 2px solid var(--accent-color);
     margin-top: 50px;
     padding: 25px 15px 85px 15px;
@@ -625,6 +625,11 @@
                 <label>صورة خلفية المتجر (اختياري):</label>
                 <input type="file" id="bgImageFile" accept="image/*">
             </div>
+            <div class="form-group">
+    <label>صورة خلفية الذيل في الأسفل (اختياري):</label>
+    <input type="file" id="footerBgFile" accept="image/*">
+            </div>
+            
             <div style="display:flex; gap:8px;">
                 <button class="primary-btn" style="flex:1;" onclick="saveTheme()">✅ حفظ الألوان</button>
                 <button type="button" onclick="removeBgImage()">🔄 إزالة الخلفية</button>
@@ -909,12 +914,18 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
         document.getElementById('displayShamQr').innerHTML = s.shamQr ? `<img src="${s.shamQr}" style="max-width:160px; border-radius:8px;">` : '';
                         document.getElementById('footerStoreName').textContent = s.storeName;
         
-        const waClean = (s.whatsapp || "963954730783").replace(/[^0-9]/g, '');
+                const footerEl = document.querySelector('.store-footer');
+        if (footerEl) {
+            footerEl.style.backgroundImage = t.footerBgImage ? `linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85)), url('${t.footerBgImage}')` : 'none';
+        }
+
+        const waClean = (s.whatsapp || "").replace(/[^0-9]/g, '');
         const waBtn = document.getElementById('footerWaLink');
         if (waBtn) {
-            waBtn.href = `https://wa.me{waClean}`;
+            waBtn.href = waClean ? `https://wa.me{waClean}` : '#';
             waBtn.style.display = waClean ? 'inline-flex' : 'none';
         }
+
 
         const formatSocialUrl = (url) => {
             if (!url) return '';
@@ -1529,28 +1540,36 @@ async function deleteCategory(idx) {
         document.getElementById('colorText').value = text;
     }
 
-    async function saveTheme() {
-        const file = document.getElementById('bgImageFile').files;
-        let bgImg = storeData.settings.theme.bgImage;
-        if (file) bgImg = await compressImage(file, 900, 0.7);
-        storeData.settings.theme = {
-            bgPrimary: document.getElementById('colorBgPrimary').value,
-            bgCard: document.getElementById('colorBgCard').value,
-            accent: document.getElementById('colorAccent').value,
-            text: document.getElementById('colorText').value,
-            bgImage: bgImg
-        };
-        await syncToCloud();
-        applyStoreUI();
-        alert("تم حفظ المظهر بنجاح!");
-    }
+            async function saveTheme() {
+            const file = document.getElementById('bgImageFile').files[0];
+            const footerFile = document.getElementById('footerBgFile')?.files[0];
+            let bgImg = storeData.settings.theme.bgImage;
+            let footerBgImg = storeData.settings.theme.footerBgImage || "";
+            
+            if (file) bgImg = await compressImage(file, 900, 0.7);
+            if (footerFile) footerBgImg = await compressImage(footerFile, 800, 0.75);
+            
+            storeData.settings.theme = {
+                bgPrimary: document.getElementById('colorBgPrimary').value,
+                bgCard: document.getElementById('colorBgCard').value,
+                accent: document.getElementById('colorAccent').value,
+                text: document.getElementById('colorText').value,
+                bgImage: bgImg,
+                footerBgImage: footerBgImg
+            };
+            await syncToCloud();
+            applyStoreUI();
+            alert("تم حفظ المظهر وصورة الذيل بنجاح!");
+        }
 
-    async function removeBgImage() {
-        storeData.settings.theme.bgImage = "";
-        await syncToCloud();
-        applyStoreUI();
-        alert("تمت إزالة صورة الخلفية!");
-    }
+        async function removeBgImage() {
+            storeData.settings.theme.bgImage = "";
+            storeData.settings.theme.footerBgImage = "";
+            await syncToCloud();
+            applyStoreUI();
+            alert("تمت إزالة صور الخلفية بنجاح!");
+        }
+
 
     async function saveGeneralSettings() {
         storeData.settings.storeName = document.getElementById('setStoreName').value.trim() || "متجر أبو محمود";
