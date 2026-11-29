@@ -922,7 +922,7 @@ const data = (cats || settings || prods) ? { categories: cats, settings: setting
         const waClean = (s.whatsapp || "").replace(/[^0-9]/g, '');
         const waBtn = document.getElementById('footerWaLink');
         if (waBtn) {
-            waBtn.href = waClean ? `https://wa.me{waClean}` : '#';
+            waBtn.href = waClean ? `https://wa.me/${waClean}` : '#';
             waBtn.style.display = waClean ? 'inline-flex' : 'none';
         }
 
