@@ -1608,7 +1608,7 @@ async function deleteCategory(idx) {
             const newPass = document.getElementById('setAdminPass').value.trim();
             if (newPass) storeData.settings.adminPass = newPass;
             storeData.settings.shamAccount = document.getElementById('setShamAccount').value.trim();
-            const file = document.getElementById('shamQrFile').files;
+            const file = document.getElementById('shamQrFile')?.files;
             if (file) storeData.settings.shamQr = await compressImage(file, 400, 0.8);
             await syncToCloud();
             applyStoreUI();
